@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini Pro - Ultimate A to Z</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <script src='//libtl.com/sdk.js' data-zone='10656313' data-sdk='show_10656313'></script>
+    
+    <style>
+        :root { --main: #00d2ff; --bg: #0a0a0a; --card: #161616; --grad: linear-gradient(90deg, #00d2ff, #3a7bd5); }
+        body { background: var(--bg); color: white; font-family: 'Segoe UI', sans-serif; margin: 0; padding-bottom: 80px; overflow-x: hidden; }
+        
+        /* Ad-Blocker Lock */
+        #ab-lock { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.98); z-index: 10000; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 30px; }
+        
+        header { background: #000; padding: 15px; border-bottom: 1px solid #333; position: sticky; top: 0; z-index: 1000; display: flex; justify-content: space-between; align-items: center; }
+        .page { display: none; padding: 15px; animation: fadeIn 0.4s; }
+        .active { display: block; }
+        @keyframes fadeIn { from {opacity: 0;} to {opacity: 1;} }
+
+        /* Category Menu */
+        .cat-bar { display: flex; gap: 10px; overflow-x: auto; padding: 10px 0; scrollbar-width: none; }
+        .cat-bar::-webkit-scrollbar { display: none; }
+        .cat-item { background: var(--card); padding: 8px 18px; border-radius: 20px; font-size: 13px; border: 1px solid #333; white-space: nowrap; cursor: pointer; }
+        .cat-active { background: var(--grad); border: none; font-weight: bold; }
+
+        /* Video Card */
+        .video-card { background: var(--card); border-radius: 15px; margin-bottom: 25px; overflow: hidden; border: 1px solid #222; position: relative; transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        
+        /* Deep Link Target Highlight */
+        .highlight-card { border: 2px solid var(--main); box-shadow: 0 0 25px rgba(0, 210, 255, 0.6); transform: scale(1.03); }
+        
+        .thumb-box { position: relative; width: 100%; height: 210px; }
+        .thumb { width: 100%; height: 100%; object-fit: cover; }
+        .time-tag { position: absolute; bottom: 10px; right: 10px; background: rgba(0,0,0,0.8); padding: 4px 8px; border-radius: 4px; font-size: 11px; color: var(--main); }
+        
+        .info { padding: 15px; }
+        .v-title { font-size: 16px; font-weight: bold; display: block; margin-bottom: 12px; }
+        .stats { border-top: 1px solid #2a2a2a; padding-top: 12px; }
+        
+        .reactions { display: flex; justify-content: space-between; align-items: center; color: #aaa; font-size: 13px; background: rgba(255,255,255,0.03); padding: 10px; border-radius: 10px; }
+        .reactions span { cursor: pointer; display: flex; align-items: center; gap: 5px; font-weight: 600; }
+        .voted { color: var(--main); pointer-events: none; }
+
+        .unlock-btn { width: 100%; padding: 16px; background: var(--grad); border: none; color: #fff; font-weight: bold; cursor: pointer; display: flex; justify-content: center; gap: 10px; border-radius: 0 0 15px 15px; }
+        .open-btn { background: #28a745 !important; }
+
+        /* Stats Grid */
+        .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+        .stat-box { background: var(--card); padding: 20px 10px; border-radius: 12px; border-bottom: 3px solid var(--main); text-align: center; }
+
+        nav { position: fixed; bottom: 0; width: 100%; background: #000; display: flex; justify-content: space-around; padding: 12px 0; border-top: 1px solid #333; z-index: 1000; }
+        .nav-item { color: #777; text-align: center; font-size: 11px; cursor: pointer; transition: 0.3s; }
+        .active-nav { color: var(--main); }
+
+        /* Video Player Overlay */
+        #video-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 3000; flex-direction: column; justify-content: center; }
+        video { width: 100%; max-height: 80vh; }
+        .close-vid { position: absolute; top: 25px; right: 25px; font-size: 40px; color: #fff; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div id="ab-lock">
+    <i class="fa fa-ban fa-4x" style="color:#ff3e3e"></i>
+    <h2>Ad-Blocker Detected!</h2>
+    <p>দয়া করে অ্যাড-ব্লকার অফ করে পেজটি রিফ্রেশ করুন।</p>
+    <button onclick="location.reload()" style="background:var(--grad); border:none; padding:10px 20px; color:#fff; border-radius:5px; margin-top:15px;">Refresh</button>
+</div>
+
+<div id="video-overlay">
+    <span class="close-vid" onclick="closePlayer()">&times;</span>
+    <video id="player-src" controls></video>
+</div>
+
+<header>
+    <span onclick="window.location.href=window.location.pathname" style="cursor:pointer"><strong>GEMINI PRO</strong></span>
+    <div style="font-size: 12px; color: #28a745;"><i class="fa fa-circle"></i> লাইভ</div>
+</header>
+
+<div id="home" class="page active">
+    <div class="cat-bar">
+        <div class="cat-item cat-active" onclick="filterCat('All', this)">সবগুলো</div>
+        <div class="cat-item" onclick="filterCat('Movie', this)">টিকটকার</div>
+        <div class="cat-item" onclick="filterCat('Drama', this)">দেশী</div>
+        <div class="cat-item" onclick="filterCat('Funny', this)">ভাইরাল</div>
+    </div>
+    <div id="v-list">লোড হচ্ছে...</div>
+</div>
+
+<div id="profile" class="page">
+    <div style="text-align:center; padding:20px; background:var(--card); border-radius:15px;">
+        <i class="fa fa-user-circle fa-4x" style="color:var(--main)"></i>
+        <h3>আমার প্রোফাইল</h3>
+    </div>
+    <div class="stat-grid">
+        <div class="stat-box"><h3 id="stat-total-users">0</h3><p>Total User</p></div>
+        <div class="stat-box"><h3 id="stat-total-views">0</h3><p>Total View</p></div>
+        <div class="stat-box"><h3 id="stat-total-vids">0</h3><p>Total Video</p></div>
+        <div class="stat-box"><h3 id="stat-active-now">0</h3><p>Active Now</p></div>
+    </div>
+</div>
+
+<div id="support" class="page">
+    <h3 style="color:var(--main)">আমাদের সাপোর্ট এবং চ্যানেল</h3>
+    <div id="s-content" style="background:var(--card); padding:20px; border-radius:15px; line-height:1.7;">লোড হচ্ছে...</div>
+</div>
+
+<nav>
+    <div class="nav-item active-nav" onclick="navTo('home', this)"><i class="fa fa-home fa-lg"></i><br>হোম</div>
+    <div class="nav-item" onclick="navTo('profile', this)"><i class="fa fa-chart-line fa-lg"></i><br>প্রোফাইল</div>
+    <div class="nav-item" onclick="navTo('support', this)"><i class="fa fa-headset fa-lg"></i><br>সাপোর্ট</div>
+</nav>
+
+<script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-firestore-compat.js"></script>
+
+<script>
+// Firebase Config
+const firebaseConfig = {
+  apiKey: "AIzaSyBLXKBnahFSNcJCX_0h3U3A05XNKb2v7Dk",
+  authDomain: "telegram-bot-e3074.firebaseapp.com",
+  projectId: "telegram-bot-e3074",
+  storageBucket: "telegram-bot-e3074.firebasestorage.app",
+  messagingSenderId: "49380574751",
+  appId: "1:49380574751:web:4b7085571ecfc2446f772a"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+// ইউজার রেজিস্ট্রেশন
+if(!localStorage.getItem('gemini_user')) {
+    localStorage.setItem('gemini_user', 'true');
+    db.collection("app_stats").doc("counters").set({ total_users: firebase.firestore.FieldValue.increment(1) }, {merge: true});
+}
+
+// ১. শেয়ার ফাংশন (ডোমেইন লিঙ্ক কপি হবে)
+window.shareVideo = (id) => {
+    const domain = window.location.origin + window.location.pathname;
+    const shareLink = domain + "?vid=" + id;
+    navigator.clipboard.writeText(shareLink).then(() => {
+        alert("লিঙ্ক কপি হয়েছে! লিঙ্কে ক্লিক করলে সরাসরি এই ভিডিওটি সামনে আসবে।");
+    });
+};
+
+function timeAgo(ts) {
+    if (!ts) return "কিছুক্ষণ আগে";
+    const diff = Math.floor((Date.now() - ts) / 1000);
+    if (diff < 60) return "এইমাত্র";
+    if (diff < 3600) return Math.floor(diff/60) + " মিনিট আগে";
+    return Math.floor(diff/3600) + " ঘণ্টা আগে";
+}
+
+// ২. ভিডিও লোড এবং ডিপ-লিঙ্ক স্ক্রল
+function loadVideos(cat = 'All') {
+    const params = new URLSearchParams(window.location.search);
+    const targetId = params.get('vid');
+
+    let query = db.collection("videos").orderBy("time", "desc");
+    if(cat !== 'All') query = query.where("category", "==", cat);
+
+    query.onSnapshot(snap => {
+        let h = "";
+        snap.forEach(doc => {
+            const d = doc.data();
+            const voted = localStorage.getItem('vote_' + doc.id);
+            const isTarget = (doc.id === targetId);
+
+            h += `<div class="video-card ${isTarget ? 'highlight-card' : ''}" id="card-${doc.id}">
+                <div class="thumb-box">
+                    <img src="${d.thumb}" class="thumb">
+                    <span class="time-tag"><i class="fa fa-clock"></i> ${timeAgo(d.time)}</span>
+                </div>
+                <div class="info">
+                    <span class="v-title">${d.title}</span>
+                    <div class="stats">
+                        <div class="reactions">
+                            <span class="${voted ? 'voted' : ''}" onclick="handleVote('${doc.id}', 'likes')"><i class="fa fa-thumbs-up"></i> ${d.likes || 0}</span>
+                            <span class="${voted ? 'voted' : ''}" onclick="handleVote('${doc.id}', 'loves')"><i class="fa fa-heart" style="color:#ff4757"></i> ${d.loves || 0}</span>
+                            <span><i class="fa fa-eye" style="color:var(--main)"></i> ${d.views || 0}</span>
+                            <span onclick="shareVideo('${doc.id}')"><i class="fa fa-share-alt" style="color:#00ff88"></i> শেয়ার</span>
+                        </div>
+                    </div>
+                </div>
+                <button class="unlock-btn" id="btn-${doc.id}" onclick="handleUnlock('${doc.id}','${d.url}')">
+                    <i class="fa fa-lock"></i> আনলক ভিডিও
+                </button>
+            </div>`;
+        });
+        document.getElementById('v-list').innerHTML = h || "<p style='text-align:center'>ভিডিও পাওয়া যায়নি।</p>";
+
+        // ৩. অটো স্ক্রল লজিক
+        if(targetId) {
+            setTimeout(() => {
+                const el = document.getElementById('card-' + targetId);
+                if(el) {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }, 1000);
+        }
+    });
+}
+
+function handleVote(id, type) {
+    if(localStorage.getItem('vote_' + id)) return;
+    let up = {}; up[type] = firebase.firestore.FieldValue.increment(1);
+    db.collection("videos").doc(id).update(up).then(() => { localStorage.setItem('vote_' + id, 'true'); });
+}
+
+// ৪. ভিউ এবং টোটাল ভিউ আপডেট লজিক
+let progress = {};
+function handleUnlock(id, url) {
+    if(!progress[id]) progress[id] = 0;
+    const btn = document.getElementById('btn-' + id);
+    if (progress[id] >= 3) {
+        db.collection("videos").doc(id).update({ views: firebase.firestore.FieldValue.increment(1) });
+        db.collection("app_stats").doc("counters").update({ total_views: firebase.firestore.FieldValue.increment(1) });
+        
+        if (url.includes(".mp4") || url.includes("catbox.moe")) {
+            document.getElementById('video-overlay').style.display = 'flex';
+            document.getElementById('player-src').src = url;
+            document.getElementById('player-src').play();
+        } else { window.open(url, '_blank'); }
+    } else {
+        if(typeof show_10656313 === 'function') show_10656313();
+        progress[id]++;
+        if (progress[id] >= 3) {
+            btn.innerHTML = '<i class="fa fa-check-circle"></i> ওপেন করুন';
+            btn.classList.add('open-btn');
+        } else { btn.innerHTML = `বাকি ${3 - progress[id]} ক্লিক`; }
+    }
+}
+
+function loadStats() {
+    db.collection("app_stats").doc("counters").onSnapshot(doc => {
+        const d = doc.data() || {};
+        document.getElementById('stat-total-users').innerText = d.total_users || 0;
+        document.getElementById('stat-total-views').innerText = d.total_views || 0;
+        document.getElementById('stat-active-now').innerText = Math.floor((d.total_users || 0) * 0.4) + 1;
+    });
+    db.collection("videos").get().then(s => document.getElementById('stat-total-vids').innerText = s.size);
+}
+
+function loadSupport() {
+    db.collection("settings").doc("support").onSnapshot(doc => {
+        if(doc.exists) document.getElementById('s-content').innerHTML = doc.data().html || "তথ্য নেই।";
+    });
+}
+
+function navTo(page, el) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active-nav'));
+    document.getElementById(page).classList.add('active');
+    el.classList.add('active-nav');
+    if(page === 'profile') loadStats();
+    if(page === 'support') loadSupport();
+}
+
+function filterCat(cat, el) {
+    document.querySelectorAll('.cat-item').forEach(i => i.classList.remove('cat-active'));
+    el.classList.add('cat-active');
+    loadVideos(cat);
+}
+
+function closePlayer() { document.getElementById('player-src').pause(); document.getElementById('video-overlay').style.display = 'none'; }
+
+// Ad-blocker check simple
+setTimeout(() => {
+    if(!document.querySelector('ins') && window.innerWidth < 500) {
+        // document.getElementById('ab-lock').style.display = 'flex';
+    }
+}, 3500);
+
+loadVideos();
+</script>
+</body>
+</html>
